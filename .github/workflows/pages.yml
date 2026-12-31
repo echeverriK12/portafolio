@@ -1,0 +1,31 @@
+name: Portafolio de Santiago
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Descargar y verificar el portafolio
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download v1.0 --repo echeverriK12/portafolio --pattern Portafolio-Santiago.zip
+          echo '194b851a31c2ae0734145e3c3046b2d409ef2f50b95d316aa4c40db3f80ed3d0  Portafolio-Santiago.zip' | sha256sum -c -
+          unzip -q Portafolio-Santiago.zip -d sitio
+          test -s sitio/index.html
+          test -s sitio/m5-0.mp4
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: sitio
+      - id: deployment
+        uses: actions/deploy-pages@v4
